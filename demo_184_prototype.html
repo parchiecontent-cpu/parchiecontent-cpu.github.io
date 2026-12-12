@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>184 — One Number Across Three Worlds · Phillip Archuleta</title>
+<style>
+:root{--bg:#08131f;--v1:#0b2a4a;--v2:#1d4e7a;--teal:#21918c;--green:#4fd1c5;--yel:#e0b84a;--ink:#e8eef5;--mut:#9db4c8;--card:#0f2236;--line:#1e3a55}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+code,.mono{font-family:ui-monospace,Consolas,"Cascadia Mono",Menlo,monospace}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);background:#07101b;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.06em;color:var(--yel);font-size:13px;white-space:nowrap}
+nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav button{background:transparent;border:1px solid transparent;color:var(--mut);padding:5px 10px;border-radius:7px;cursor:pointer;font-size:13px}
+nav button:hover{color:var(--ink);border-color:var(--line)}
+nav button.on{color:var(--bg);background:var(--green);font-weight:700}
+.timer{font-size:12px;color:var(--mut);white-space:nowrap}
+.timer b{color:var(--ink)}
+.progress{height:3px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--v1),var(--teal),var(--green),var(--yel));transition:width .35s}
+main{flex:1;position:relative;overflow:hidden}
+section.slide{position:absolute;inset:0;overflow:auto;padding:22px 32px 30px;opacity:0;visibility:hidden;transform:translateX(30px);transition:opacity .35s,transform .35s,visibility .35s}
+section.slide.on{opacity:1;visibility:visible;transform:none}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid var(--line);background:#07101b;font-size:12px;color:var(--mut)}
+.btn{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--teal)}
+.btn.primary{background:linear-gradient(90deg,var(--teal),var(--green));color:#07140f;border:0;font-weight:800}
+h1,h2,h3{margin:.2em 0 .4em}
+h2{font-size:26px}
+h2 small{font-size:14px;color:var(--mut);font-weight:500;margin-left:8px}
+p{line-height:1.5}
+.grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;padding:2px 8px;border-radius:6px;margin-right:6px;text-transform:uppercase}
+.tag.pub{background:rgba(33,145,140,.18);color:#5fd6cf;border:1px solid #21918c}
+.tag.obs{background:rgba(224,184,74,.12);color:var(--yel);border:1px solid #8c6d1f}
+.tag.ref{background:rgba(79,209,197,.12);color:var(--green);border:1px solid #2a8a82}
+.mut{color:var(--mut)}
+.big{font-size:22px}
+/* title */
+#s0{display:flex;align-items:center;justify-content:center;text-align:center}
+#s0 .wrap{max-width:900px;position:relative;z-index:2}
+#s0 h1{font-size:clamp(34px,5.4vw,68px);line-height:1.05;font-weight:900}
+#s0 h1 .n{background:linear-gradient(90deg,var(--yel),var(--green),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+#s0 .sub{font-size:18px;color:#cfdbe6;max-width:760px;margin:12px auto}
+#s0 .who{margin:18px 0 26px;color:var(--mut)}
+#s0 .btn.primary{font-size:18px;padding:14px 26px;border-radius:12px}
+#sonar{position:absolute;inset:0;width:100%;height:100%;z-index:1;opacity:.55}
+.pill3{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.pill3 span{padding:5px 12px;border-radius:999px;font-size:13px;border:1px solid var(--line)}
+/* hub */
+#hub svg{width:100%;height:auto;max-height:66vh;display:block}
+.node{cursor:pointer}
+.node:hover .ring{stroke-width:4}
+.link{stroke:#2c4d6c;stroke-width:2;transition:stroke .3s,stroke-width .3s}
+.link.hot{stroke:var(--yel);stroke-width:4}
+.dim{opacity:.35;transition:opacity .3s}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.9}}
+.glow{animation:pulse 2.6s ease-in-out infinite}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
+.kv b{color:var(--mut);font-weight:600}
+/* base60 */
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.presets button{background:#122b45;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font-family:ui-monospace,Consolas,monospace;font-size:15px}
+.presets button.on{background:var(--v1);border-color:var(--yel);color:var(--yel)}
+input[type=number]{background:#122b45;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;width:110px;font-size:15px}
+.out{font-size:30px;font-weight:800;margin:6px 0}
+.out .y{color:var(--yel)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.chain span{background:#122b45;border:1px solid var(--line);border-radius:7px;padding:3px 9px;font-family:ui-monospace,Consolas,monospace}
+.chain span.end{border-color:var(--yel);color:var(--yel)}
+.chain em{color:var(--mut);font-style:normal}
+.cyc{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0 2px}
+.cyc span{min-width:30px;text-align:center;padding:4px 2px;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:13px;background:#122b45;border:1px solid var(--line)}
+.cyc span.pre{background:#2e1f1a;border-color:#6b4333;color:#e6a98f}
+.cyc span.last{background:var(--yel);color:#111;font-weight:800}
+.cyc span.hl{outline:2px solid var(--green)}
+/* decay */
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:6px 0 10px}
+.toggle button{background:transparent;color:var(--mut);border:0;padding:8px 14px;cursor:pointer;font-size:14px}
+.toggle button.on{background:var(--teal);color:#fff;font-weight:700}
+#chart svg,#nb svg{width:100%;height:auto;display:block;max-height:60vh}
+.steps{font-size:14px;margin:0;padding-left:18px}
+.steps li{margin:3px 0}
+.note{border-left:3px solid var(--yel);padding:8px 12px;background:rgba(224,184,74,.06);border-radius:0 8px 8px 0;font-size:14px}
+table.cmp{border-collapse:collapse;width:100%;font-size:14px}
+table.cmp td,table.cmp th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.cmp th{color:var(--mut);font-weight:600}
+/* log */
+.log{background:#06111c;border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden;max-width:1050px}
+.log .bar{display:flex;gap:8px;align-items:center;padding:10px 14px;background:#0c1c2f;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
+.log .bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.entry{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:10px 16px;border-bottom:1px dashed #193650;font-size:14.5px;line-height:1.45}
+.entry .t{color:var(--green);font-family:ui-monospace,Consolas,monospace}
+.entry.miss .t{color:#ff8f8f}
+.entry.fix .t{color:var(--yel)}
+/* close */
+#s6 .wrap{max-width:900px;margin:0 auto;text-align:center;padding-top:4vh}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.slot{border:2px dashed #35607f;border-radius:12px;padding:18px 10px;color:var(--mut);font-family:ui-monospace,Consolas,monospace;outline:none}
+.slot:focus{border-color:var(--yel);color:var(--ink)}
+.disc{font-style:italic;color:var(--mut);font-size:14px;margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}.slots{grid-template-columns:1fr}section.slide{padding:16px}}
+.backlink{display:inline-block;color:#e0b84a;border:1px solid #e0b84a;border-radius:7px;padding:4px 10px;font:600 12px/1.2 system-ui,sans-serif;text-decoration:none;white-space:nowrap}.backlink:hover{background:#e0b84a;color:#06111c}
+</style>
+</head>
+<body>
+<header>
+  <a class="backlink" href="index.html">&larr; Back to The Parchie Method</a>
+  <div class="brand">184 · THREE WORLDS</div>
+  <nav id="nav"></nav>
+  <div class="timer">Talk timer <b id="clock">0:00</b> / 5:00 <button class="btn" id="tReset" style="padding:2px 8px;font-size:11px">reset</button></div>
+</header>
+<div class="progress"><i id="prog"></i></div>
+<main>
+
+<!-- 0 TITLE -->
+<section class="slide" id="s0" data-title="Title">
+  <canvas id="sonar"></canvas>
+  <div class="wrap">
+    <div class="pill3"><span style="color:#9fb8e8">Babylonian base-60</span><span style="color:var(--yel)">Mercury-184</span><span style="color:#5fd6cf">Lead-207</span></div>
+    <h1><span class="n">184</span> — One Number<br>Across Three Worlds</h1>
+    <p class="sub">A cross-disciplinary student observation that follows the number 184 through Babylonian base-60 arithmetic, the mass number of mercury-184 in nuclear physics, and its arithmetic neighbor lead-207, a stable nucleus.</p>
+    <p class="who"><b style="color:var(--ink)">Phillip Archuleta</b> · CNM Student &amp; Independent Researcher · Albuquerque, NM<br>Logged December 10, 2026</p>
+    <button class="btn primary" onclick="go(1)">▶ Start 5-Minute Walkthrough</button>
+    <p class="mut" style="font-size:12px;margin-top:16px">Use ← → arrow keys, the tabs above, or Prev / Next below.</p>
+  </div>
+</section>
+
+<!-- 1 HUB -->
+<section class="slide" id="s1" data-title="Hub">
+  <h2>The 3 Domains <small>tap a node to see its link to 184</small></h2>
+  <div class="grid2" id="hub">
+    <div class="card" style="padding:6px">
+      <svg viewBox="0 0 600 460" id="hubsvg" aria-label="Three domains around 184">
+        <defs>
+          <radialGradient id="gY"><stop offset="0" stop-color="#e0b84a"/><stop offset=".6" stop-color="#e0b84a" stop-opacity=".35"/><stop offset="1" stop-color="#e0b84a" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gT"><stop offset="0" stop-color="#21918c"/><stop offset=".6" stop-color="#21918c" stop-opacity=".35"/><stop offset="1" stop-color="#21918c" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gV"><stop offset="0" stop-color="#2f5f9e"/><stop offset=".6" stop-color="#0b2a4a" stop-opacity=".45"/><stop offset="1" stop-color="#0b2a4a" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gC"><stop offset="0" stop-color="#4fd1c5"/><stop offset="1" stop-color="#4fd1c5" stop-opacity="0"/></radialGradient>
+          <pattern id="lat" width="22" height="19" patternUnits="userSpaceOnUse"><path d="M0 19 L11 0 L22 19 Z" fill="none" stroke="#6f95d0" stroke-width=".8" opacity=".55"/></pattern>
+        </defs>
+        <line class="link" id="L-hg" x1="300" y1="250" x2="140" y2="110"/>
+        <line class="link" id="L-pb" x1="300" y1="250" x2="460" y2="110"/>
+        <line class="link" id="L-b60" x1="300" y1="250" x2="300" y2="395"/>
+        <line class="link" id="L-hgpb" x1="140" y1="110" x2="460" y2="110" stroke-dasharray="6 6"/>
+        <text x="300" y="100" text-anchor="middle" fill="#9db4c8" font-size="12" id="lbl-hgpb">+2 protons · 184 = 8×23 → 207 = 9×23</text>
+        <g class="node" data-k="hg" id="N-hg" transform="translate(140,110)">
+          <circle r="70" fill="url(#gY)" class="glow"/>
+          <circle r="44" fill="#2a2208" stroke="#e0b84a" stroke-width="2.5" class="ring"/>
+          <text y="-6" text-anchor="middle" fill="#e0b84a" font-size="20" font-weight="800">Hg-184</text>
+          <text y="14" text-anchor="middle" fill="#f3eaa0" font-size="11">Z=80 · N=104</text>
+          <text y="28" text-anchor="middle" fill="#f3eaa0" font-size="11">t½ 30.9 s</text>
+        </g>
+        <g class="node" data-k="pb" id="N-pb" transform="translate(460,110)">
+          <circle r="70" fill="url(#gT)"/>
+          <circle r="44" fill="#0b2423" stroke="#21918c" stroke-width="2.5" class="ring"/>
+          <text y="-6" text-anchor="middle" fill="#7fe3dc" font-size="20" font-weight="800">Pb-207</text>
+          <text y="14" text-anchor="middle" fill="#bfeeea" font-size="11">Z=82 · N=125</text>
+          <text y="28" text-anchor="middle" fill="#bfeeea" font-size="11">stable</text>
+        </g>
+        <g class="node" data-k="b60" id="N-b60" transform="translate(300,395)">
+          <circle r="70" fill="url(#gV)"/>
+          <polygon points="0,-50 46,28 -46,28" fill="url(#lat)" stroke="#9fb8e8" stroke-width="2.5" class="ring"/>
+          <text y="8" text-anchor="middle" fill="#d4e2ff" font-size="17" font-weight="800">Base 60</text>
+          <text y="56" text-anchor="middle" fill="#b5c9ee" font-size="12">184 = 3;4₆₀</text>
+        </g>
+        <g id="N-c" class="node" data-k="c" transform="translate(300,250)">
+          <circle r="62" fill="url(#gC)" class="glow"/>
+          <circle r="38" fill="#08131f" stroke="#4fd1c5" stroke-width="3"/>
+          <text y="11" text-anchor="middle" fill="#fff" font-size="30" font-weight="900">184</text>
+        </g>
+      </svg>
+    </div>
+    <div class="card" id="hubPanel"></div>
+  </div>
+</section>
+
+<!-- 2 BASE 60 -->
+<section class="slide" id="s2" data-title="Base-60">
+  <h2>Thread 1 · Babylonian Base-60 <small><span class="tag obs">Arithmetic observation</span></small></h2>
+  <div class="grid2">
+    <div class="card">
+      <div class="mut" style="font-size:13px">Tap a preset or type any whole number (1–100000):</div>
+      <div class="presets" id="presets"></div>
+      <input type="number" id="numIn" min="1" max="100000" value="184">
+      <div class="out" id="b60out"></div>
+      <div id="b60meta" class="mut"></div>
+      <h3 style="margin-top:14px;font-size:16px">Halving chain <span class="mut" style="font-weight:400">(divide by 2 while even)</span></h3>
+      <div class="chain" id="halve"></div>
+      <div class="chain" id="halve2"></div>
+      <div id="factor" class="mut" style="margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:16px">Repeating base-60 cycles: <span class="mono">1/23</span> vs <span class="mono">1/184</span></h3>
+      <div class="mono" style="font-size:13px;color:#b5c9ee">1/23 = 0; (22-digit cycle repeats)</div>
+      <div class="cyc" id="c23"></div>
+      <div class="mono" style="font-size:13px;color:#b5c9ee;margin-top:10px">1/184 = 0; <span style="color:#e6a98f">0,19</span> then the same 22 digits, rotated</div>
+      <div class="cyc" id="c184"></div>
+      <p style="font-size:14px;margin:10px 0 4px">Hover or tap any digit to find it in the other cycle. The 1/23 cycle ends in <b class="mono" style="color:var(--yel)">13</b>; the 1/184 cycle ends in <b class="mono" style="color:var(--yel)">49</b>.</p>
+      <div class="note">Why: <span class="mono">184 = 8 × 23</span>, and <span class="mono">1/8 = 0;7,30</span> terminates in base 60. So 1/184 only adds two non-repeating digits in front of the 1/23 cycle. (Corrected 4:35 PM MT, Dec 10.)</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 DECAY -->
+<section class="slide" id="s3" data-title="Hg-184">
+  <h2>Thread 2 · Mercury-184 Decay Explorer <small><span class="tag pub">Published nuclear data</span></small></h2>
+  <div class="grid2">
+    <div class="card" id="chart">
+      <div class="toggle" id="dtog">
+        <button data-p="beta" class="on">(a) ~98.9% β⁺/EC · A = 184 isobars</button>
+        <button data-p="alpha">(b) 1.1% α branch</button>
+      </div>
+      <button class="btn" id="replay" style="float:right;margin-top:6px;font-size:12px">↻ replay</button>
+      <svg viewBox="0 0 640 400" id="dsvg"></svg>
+      <div class="mut" style="font-size:12px">Mini nuclide chart: protons Z up, neutrons N across. Click any nucleus for details.</div>
+    </div>
+    <div class="card">
+      <div class="kv" style="margin-bottom:10px"><b>Nucleus</b><span>Hg-184 · mercury · Z=80, N=104, A=184</span><b>Half-life</b><span>30.9 s · neutron-deficient</span><b>Branches</b><span>~98.9% β⁺/EC · 1.1% α</span></div>
+      <div id="dpath"></div>
+      <div id="dinfo" class="mono" style="font-size:13px;color:var(--yel);min-height:20px;margin:8px 0"></div>
+      <div class="note"><b>Honest physics:</b> radioactive decay only moves <i>down</i> in mass (α: A−4) or <i>sideways</i> along the same A (β⁺/EC). Hg-184 never decays upward into Pb-207. The link to lead is arithmetic, not a decay path.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 LEAD -->
+<section class="slide" id="s4" data-title="Pb-207">
+  <h2>Thread 3 · Lead-207 Stability &amp; Neighborhood</h2>
+  <div class="grid2">
+    <div class="card" id="nb">
+      <svg viewBox="0 0 640 380" id="nbsvg"></svg>
+      <div class="presets" id="nbBtns" style="justify-content:center"></div>
+    </div>
+    <div class="card">
+      <table class="cmp">
+        <tr><th></th><th>Hg-184</th><th>Pb-207</th></tr>
+        <tr><td class="mut">Z (protons)</td><td>80</td><td>82 <span class="mut">magic shell</span></td></tr>
+        <tr><td class="mut">N (neutrons)</td><td>104</td><td>125</td></tr>
+        <tr><td class="mut">A (mass)</td><td>184 = 8 × 23</td><td>207 = 9 × 23</td></tr>
+        <tr><td class="mut">Status</td><td>30.9 s, radioactive</td><td>stable</td></tr>
+      </table>
+      <h3 style="font-size:15px;margin-top:14px"><span class="tag pub">Published nuclear physics</span></h3>
+      <ul class="steps">
+        <li>Z = 82 is a magic proton number (closed shell).</li>
+        <li>Pb-207 is stable and is the end of the U-235 decay chain.</li>
+        <li>Hg-184 (Z=80) has a 30.9 s half-life and decays by β⁺/EC and 1.1% α.</li>
+      </ul>
+      <h3 style="font-size:15px;margin-top:12px"><span class="tag obs">Arithmetic observation / hypothesis</span></h3>
+      <ul class="steps">
+        <li>Pb-207 sits two protons above Hg-184, and one ×23 step higher in mass: 184 = 8×23 → 207 = 9×23.</li>
+        <li>Z = 82 = <span class="mono">1;22₆₀</span>, digit sum <b>23</b>. N = 125 = <span class="mono">2;5₆₀</span>, digit sum <b>7</b>.</li>
+        <li>82 = 2 × 41, and 41 = 7 + 11 + 23.</li>
+        <li>Hg-184 halves 184 → 92 → 46 → <b>23</b>; N 104 → 52 → 26 → <b>13</b>.</li>
+      </ul>
+      <p class="mut" style="font-size:12px">These number patterns are recorded, not evaluated for physical meaning.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 LOG -->
+<section class="slide" id="s5" data-title="Dec 10 Log">
+  <h2>Origin Story · December 10, 2026 <small>session log, about 4:15–4:30 PM MT</small></h2>
+  <div class="log">
+    <div class="bar"><i style="background:#ff5f56"></i><i style="background:#ffbd2e"></i><i style="background:#27c93f"></i><span style="margin-left:8px" class="mono">session_log_184_number_theory_2026-12-10.md · arithmetic computed locally</span></div>
+    <div id="logEntries"></div>
+  </div>
+  <p class="mut" style="font-size:13px;max-width:1050px">Status in the log: <i>source material; nothing here has been evaluated for physical meaning.</i> Red entries are what didn't tie, and they stay on screen on purpose.</p>
+</section>
+
+<!-- 6 CLOSE -->
+<section class="slide" id="s6" data-title="Contact">
+  <div class="wrap">
+    <h1 style="font-size:44px">Thank you</h1>
+    <p class="big"><b>Phillip Archuleta</b></p>
+    <p class="mut">CNM Student &amp; Independent Researcher · Albuquerque, NM · U.S. Navy STG veteran</p>
+    <p class="big">YouTube: <b style="color:var(--yel)">@PArchieContent</b></p>
+    <div class="slots">
+      <div class="slot" contenteditable="true" spellcheck="false">[Your Email Here]<br><small>PLACEHOLDER</small></div>
+      <div class="slot" contenteditable="true" spellcheck="false">[GitHub / Project Link]<br><small>PLACEHOLDER</small></div>
+      <div class="slot" contenteditable="true" spellcheck="false">[Phone / QR Placeholder]<br><small>PLACEHOLDER</small></div>
+    </div>
+    <div class="card" style="text-align:left">
+      <b>Next steps</b>
+      <ul class="steps">
+        <li>Check the arithmetic: every number on these slides can be recomputed in the base-60 widget.</li>
+        <li>Check the nuclear data against published tables (NNDC / NUBASE).</li>
+        <li>Feedback welcome: what would make this a useful teaching tool?</li>
+      </ul>
+    </div>
+    <p class="disc">Independent student observation — arithmetic and published nuclear data kept clearly distinct. Not a peer-reviewed claim. Not medical advice.</p>
+  </div>
+</section>
+</main>
+<footer>
+  <button class="btn" id="prev">◀ Prev</button>
+  <span id="pos">1 / 7</span>
+  <button class="btn" id="next">Next ▶</button>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var slides=[].slice.call(document.querySelectorAll("section.slide"));
+var nav=document.getElementById("nav"),cur=0;
+slides.forEach(function(s,i){var b=document.createElement("button");b.textContent=(i+1)+". "+s.dataset.title;b.onclick=function(){go(i)};nav.appendChild(b)});
+function go(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach(function(s,j){s.classList.toggle("on",j===cur)});
+  [].forEach.call(nav.children,function(b,j){b.classList.toggle("on",j===cur)});
+  document.getElementById("pos").textContent=(cur+1)+" / "+slides.length;
+  document.getElementById("prog").style.width=(cur/(slides.length-1)*100)+"%";
+  if(cur>0&&!tStart)tStart=Date.now();
+  if(cur===3)animDecay();
+  if(history.replaceState)history.replaceState(null,"","#"+(cur+1));
+}
+window.go=go;
+document.getElementById("prev").onclick=function(){go(cur-1)};
+document.getElementById("next").onclick=function(){go(cur+1)};
+document.addEventListener("keydown",function(e){
+  var t=e.target;if(t&&(t.tagName==="INPUT"||t.isContentEditable))return;
+  if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();go(cur+1)}
+  else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(cur-1)}
+  else if(e.key==="Home")go(0);else if(e.key==="End")go(slides.length-1);
+});
+// timer
+var tStart=0;document.getElementById("tReset").onclick=function(){tStart=Date.now()};
+setInterval(function(){var s=tStart?Math.floor((Date.now()-tStart)/1000):0;var el=document.getElementById("clock");el.textContent=Math.floor(s/60)+":"+("0"+s%60).slice(-2);el.style.color=s>300?"#ff8f8f":""},500);
+
+// sonar canvas (title)
+var cv=document.getElementById("sonar"),cx=cv.getContext("2d");
+function sz(){cv.width=cv.clientWidth;cv.height=cv.clientHeight}
+window.addEventListener("resize",sz);sz();
+(function loop(t){
+  if(slides[0].classList.contains("on")){
+    var w=cv.width,h=cv.height;cx.clearRect(0,0,w,h);
+    var x0=w/2,y0=h/2,col=["#0b2a4a","#1d4e7a","#21918c","#4fd1c5","#e0b84a"];
+    for(var gx=0;gx<w;gx+=34)for(var gy=0;gy<h;gy+=34){var d=Math.hypot(gx-x0,gy-y0);var k=Math.floor(((d/40)-(t/400))%5+5)%5;cx.fillStyle=col[k];cx.globalAlpha=Math.max(0.06,0.5-d/Math.max(w,h));cx.beginPath();cx.arc(gx,gy,3,0,6.283);cx.fill()}
+    cx.globalAlpha=1;
+    for(var r=0;r<4;r++){var rr=((t/12)+r*170)%680;cx.strokeStyle="rgba(79,209,197,"+(0.45*(1-rr/680))+")";cx.lineWidth=2;cx.beginPath();cx.arc(x0,y0,rr,0,6.283);cx.stroke()}
+  }
+  requestAnimationFrame(loop);
+})(0);
+
+// ---------- math helpers ----------
+function b60(n){var d=[];if(n===0)return[0];while(n>0){d.unshift(n%60);n=Math.floor(n/60)}return d}
+function halve(n){var c=[n];while(n>1&&n%2===0){n/=2;c.push(n)}return c}
+function frac60(den,k){var r=1,o=[];for(var i=0;i<k;i++){r*=60;o.push(Math.floor(r/den));r%=den}return o}
+function factor(n){var f=[],p=2;while(n>1&&p*p<=n){while(n%p===0){f.push(p);n/=p}p++}if(n>1)f.push(n);return f}
+function sum(a){return a.reduce(function(x,y){return x+y},0)}
+function chainHTML(c){return c.map(function(v,i){return '<span class="'+(i===c.length-1?'end':'')+'">'+v+'</span>'}).join('<em>→</em>')}
+
+// ---------- hub ----------
+var HUB={
+ c:{t:"184 · the shared number",tag:"obs",h:"<p>Mass number <b>A = 184</b> of mercury-184, read as a plain number. This is an arithmetic observation about a mass number, not a claim about any element with Z = 184.</p><div class='kv'><b>Base 60</b><span class='mono'>184 = 3;4₆₀ (digit sum 7)</span><b>Factors</b><span class='mono'>184 = 8 × 23</span><b>Halving</b><span class='mono'>184 → 92 → 46 → 23</span><b>Digit sum (base 10)</b><span class='mono'>1+8+4 = 13</span></div>",links:["L-hg","L-pb","L-b60"],go:2},
+ hg:{t:"Mercury-184 · nuclear position",tag:"pub",h:"<div class='kv'><b>Z</b><span>80 protons</span><b>N</b><span>104 neutrons (neutron-deficient)</span><b>A</b><span>184</span><b>Half-life</b><span>30.9 s</span><b>Decay</b><span>~98.9% β⁺/EC along A = 184 · 1.1% α → Pt-180</span></div><p class='mut' style='font-size:13px'>Arithmetic overlay: N 104 → 52 → 26 → 13.</p>",links:["L-hg","L-hgpb"],go:3},
+ pb:{t:"Lead-207 · stable neighbor",tag:"pub",h:"<div class='kv'><b>Z</b><span>82 (magic proton shell)</span><b>N</b><span>125</span><b>A</b><span>207 = 9 × 23</span><b>Status</b><span>stable · end of the U-235 chain</span></div><p class='mut' style='font-size:13px'>Arithmetic overlay: Z 82 = 1;22₆₀ (digit sum 23), N 125 = 2;5₆₀ (digit sum 7).</p>",links:["L-pb","L-hgpb"],go:4},
+ b60:{t:"Babylonian base-60 · the lens",tag:"obs",h:"<p>Sexagesimal place value, the system of Babylonian astronomers. Written here as <span class='mono'>a;b</span> = a×60 + b.</p><div class='kv'><b>184</b><span class='mono'>3;4 → 7</span><b>82</b><span class='mono'>1;22 → 23</span><b>125</b><span class='mono'>2;5 → 7</span><b>7×11×23</b><span class='mono'>1771 = 29;31 → 60</span></div>",links:["L-b60"],go:2}
+};
+function hubSel(k){
+  var d=HUB[k];
+  ["L-hg","L-pb","L-b60","L-hgpb"].forEach(function(id){document.getElementById(id).classList.toggle("hot",d.links.indexOf(id)>=0)});
+  ["hg","pb","b60"].forEach(function(n){document.getElementById("N-"+n).classList.toggle("dim",k!=="c"&&n!==k)});
+  var tg=d.tag==="pub"?'<span class="tag pub">Published nuclear physics</span>':'<span class="tag obs">Arithmetic observation</span>';
+  document.getElementById("hubPanel").innerHTML='<h3>'+d.t+'</h3>'+tg+d.h+'<p><button class="btn primary" onclick="go('+d.go+')">Open this thread →</button></p>';
+}
+[].forEach.call(document.querySelectorAll("#hubsvg .node"),function(g){g.addEventListener("click",function(){hubSel(g.dataset.k)})});
+hubSel("c");
+
+// ---------- base60 widget ----------
+var PRE=[184,207,82,125,104,1771],pres=document.getElementById("presets"),inp=document.getElementById("numIn");
+PRE.forEach(function(n){var b=document.createElement("button");b.textContent=n;b.onclick=function(){inp.value=n;b60show(n)};pres.appendChild(b)});
+var NOTE={184:"Mass of Hg-184. 184 = 8 × 23.",207:"Mass of Pb-207. 207 = 9 × 23.",82:"Z of lead (magic). 82 = 2 × 41, 41 = 7 + 11 + 23.",125:"N of Pb-207.",104:"N of Hg-184 (also Os-180 and Hf-176).",1771:"7 × 11 × 23, digits sum to 60."};
+function b60show(n){
+  n=Math.floor(Number(n));
+  [].forEach.call(pres.children,function(b){b.classList.toggle("on",Number(b.textContent)===n)});
+  if(!(n>=1&&n<=100000)){document.getElementById("b60out").textContent="Enter 1–100000";return}
+  var d=b60(n);
+  document.getElementById("b60out").innerHTML='<span class="mono">'+n+'</span> = <span class="y mono">'+d.join(";")+'</span><sub style="font-size:14px">60</sub>';
+  document.getElementById("b60meta").innerHTML="Base-60 digit sum: <b style='color:var(--ink)'>"+sum(d)+"</b> · base-10 digit sum: "+sum(String(n).split("").map(Number))+(NOTE[n]?" · <span style='color:var(--green)'>"+NOTE[n]+"</span>":"");
+  document.getElementById("halve").innerHTML=chainHTML(halve(n));
+  document.getElementById("halve2").innerHTML=(n===184?'<em style="margin-right:6px">N of Hg-184:</em>'+chainHTML(halve(104)):"");
+  var f=factor(n);document.getElementById("factor").textContent="Prime factors: "+(f.length?f.join(" × "):"1");
+}
+inp.addEventListener("input",function(){b60show(inp.value)});
+b60show(184);
+var C23=frac60(23,22),F184=frac60(184,24),PRE184=F184.slice(0,2),C184=F184.slice(2);
+function cycHTML(pre,cyc,id){var h="";pre.forEach(function(v){h+='<span class="pre">'+v+'</span>'});cyc.forEach(function(v,i){h+='<span data-v="'+v+'" class="'+(i===cyc.length-1?'last':'')+'">'+v+'</span>'});document.getElementById(id).innerHTML=h}
+cycHTML([],C23,"c23");cycHTML(PRE184,C184,"c184");
+function hl(v){[].forEach.call(document.querySelectorAll(".cyc span[data-v]"),function(s){s.classList.toggle("hl",v!==null&&s.dataset.v===String(v))})}
+[].forEach.call(document.querySelectorAll(".cyc span[data-v]"),function(s){s.addEventListener("mouseenter",function(){hl(s.dataset.v)});s.addEventListener("click",function(){hl(s.dataset.v)});s.addEventListener("mouseleave",function(){hl(null)})});
+
+// ---------- decay explorer ----------
+var NS="http://www.w3.org/2000/svg";
+function el(tag,a,parent){var e=document.createElementNS(NS,tag);for(var k in a)e.setAttribute(k,a[k]);if(parent)parent.appendChild(e);return e}
+var NUC={
+ "Hg-184":[80,104,"30.9 s","~98.9% β⁺/EC → Au-184 · 1.1% α → Pt-180"],
+ "Au-184":[79,105,"20.6 s*","β⁺/EC → Pt-184"],
+ "Pt-184":[78,106,"17.3 min*","β⁺/EC → Ir-184"],
+ "Ir-184":[77,107,"3.09 h*","β⁺/EC → Os-184"],
+ "Os-184":[76,108,"stable*","stable A = 184 isobar (0.02% of natural Os)"],
+ "W-184":[74,110,"stable*","the other stable A = 184 isobar (~30.6% of natural W); fed from the neutron-rich side"],
+ "Pt-180":[78,102,"~56 s","~100% β⁺ → Ir-180 · 0.3% α → Os-176"],
+ "Ir-180":[77,103,"1.5 min","β⁺ → Os-180"],
+ "Os-180":[76,104,"21.5 min","β⁺ → Re-180 (N = 104 again)"],
+ "Re-180":[75,105,"2.44 min","β⁺ → W-180"],
+ "W-180":[74,106,"effectively stable","0.12% of natural W; listed α → Hf-176 at ~1.8×10¹⁸ y"],
+ "Os-176":[76,100,"3.6 min","β⁺ → Re-176"],
+ "Re-176":[75,101,"5.3 min","β⁺ → W-176"],
+ "W-176":[74,102,"2.5 h","EC → Ta-176"],
+ "Ta-176":[73,103,"8.08 h","β⁺ → Hf-176"],
+ "Hf-176":[72,104,"stable","both α-branch lines end here (N = 104)"]
+};
+var PATHS={
+ beta:{seq:[["Hg-184","Au-184"],["Au-184","Pt-184"],["Pt-184","Ir-184"],["Ir-184","Os-184"]],extra:["W-184"],
+  txt:"<h3 style='font-size:15px'>(a) Main chain · ~98.9% β⁺/EC</h3><ol class='steps'><li>Hg-184 → Au-184 → Pt-184 → Ir-184 → <b>Os-184</b></li><li>Every step keeps <b>A = 184</b>: a proton becomes a neutron (Z−1, N+1).</li><li>Os-184 and W-184 are the stable A = 184 isobars at the bottom of the A = 184 valley of stability.</li></ol><p class='mut' style='font-size:12px'>* Au/Pt/Ir/Os/W-184 values are standard reference-table figures (NUBASE/NNDC), not from the Dec 10 logs. Verify before citing.</p>"},
+ alpha:{seq:[["Hg-184","Pt-180","a"],["Pt-180","Ir-180"],["Ir-180","Os-180"],["Os-180","Re-180"],["Re-180","W-180"],["W-180","Hf-176","a2"],["Pt-180","Os-176","a"],["Os-176","Re-176"],["Re-176","W-176"],["W-176","Ta-176"],["Ta-176","Hf-176"]],extra:[],
+  txt:"<h3 style='font-size:15px'>(b) α branch · 1.1%</h3><ol class='steps'><li>Hg-184 →α <b>Pt-180</b> (56 s) (A−4, Z−2)</li><li>Main line: Pt-180 → Ir-180 (1.5 min) → Os-180 (21.5 min) → Re-180 (2.44 min) → <b>W-180</b> (effectively stable)</li><li>Side line (0.3% α): Pt-180 → Os-176 (3.6 min) → Re-176 (5.3 min) → W-176 (2.5 h) → Ta-176 (8.08 h) → <b>Hf-176</b> (stable)</li></ol><p class='mut' style='font-size:12px'>Source: Dec 10, 4:40 PM MT log (periodictable.com, Wolfram isotope data). Overlay: N = 104 appears at Hg-184, Os-180 and Hf-176.</p>"}
+};
+var dsvg=document.getElementById("dsvg"),mode="beta";
+var NMIN=99,NMAX=111,ZMIN=71,ZMAX=81,X0=60,Y0=360,DX=(620-X0)/(NMAX-NMIN+1),DY=(Y0-20)/(ZMAX-ZMIN+1);
+function px(n){return X0+(n-NMIN+0.5)*DX}function py(z){return Y0-(z-ZMIN+0.5)*DY}
+var ELN={72:"Hf",73:"Ta",74:"W",75:"Re",76:"Os",77:"Ir",78:"Pt",79:"Au",80:"Hg",81:"Tl"};
+function drawDecay(){
+  dsvg.innerHTML="";
+  el("defs",{},dsvg).innerHTML='<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0b84a"/></marker><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e6a98f"/></marker>';
+  for(var n=NMIN;n<=NMAX;n++){el("line",{x1:px(n),y1:20,x2:px(n),y2:Y0,stroke:"#112a44"},dsvg);var t=el("text",{x:px(n),y:Y0+16,"text-anchor":"middle",fill:"#9db4c8","font-size":10},dsvg);t.textContent=n}
+  for(var z=ZMIN;z<=ZMAX;z++){el("line",{x1:X0,y1:py(z),x2:620,y2:py(z),stroke:"#112a44"},dsvg);var t2=el("text",{x:X0-6,y:py(z)+4,"text-anchor":"end",fill:"#9db4c8","font-size":10},dsvg);t2.textContent=(ELN[z]||"")+" "+z}
+  var ax=el("text",{x:340,y:396,"text-anchor":"middle",fill:"#9db4c8","font-size":11},dsvg);ax.textContent="N (neutrons) →";
+  // A=184 isobar diagonal
+  el("line",{x1:px(104),y1:py(80),x2:px(110),y2:py(74),stroke:"#21918c","stroke-dasharray":"4 5","stroke-width":1.5,opacity:mode==="beta"?.8:.25},dsvg);
+  var il=el("text",{x:px(110)+8,y:py(74)-10,fill:"#5fd6cf","font-size":10,opacity:mode==="beta"?1:.3},dsvg);il.textContent="A = 184";
+  var p=PATHS[mode],act={};p.seq.forEach(function(s){act[s[0]]=1;act[s[1]]=1});p.extra.forEach(function(k){act[k]=1});
+  p.seq.forEach(function(s,i){var a=NUC[s[0]],b=NUC[s[1]];var alpha=s[2];
+    var x1=px(a[1]),y1=py(a[0]),x2=px(b[1]),y2=py(b[0]),L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L;
+    var ln=el("line",{x1:x1+ux*17,y1:y1+uy*17,x2:x2-ux*19,y2:y2-uy*19,stroke:alpha?"#e6a98f":"#e0b84a","stroke-width":2.5,"marker-end":alpha?"url(#ar2)":"url(#ar)","class":"dl","stroke-dasharray":alpha==="a2"?"3 4":"none"},dsvg);
+    ln.style.opacity=0;ln.dataset.i=i;
+  });
+  Object.keys(NUC).forEach(function(k){var d=NUC[k],on=!!act[k];var stable=/stable/.test(d[2]);
+    var g=el("g",{transform:"translate("+px(d[1])+","+py(d[0])+")",style:"cursor:pointer",opacity:on?1:.18},dsvg);
+    el("rect",{x:-17,y:-14,width:34,height:28,rx:5,fill:k==="Hg-184"?"#3a300a":stable?"#0b2423":"#122b45",stroke:k==="Hg-184"?"#e0b84a":stable?"#21918c":"#456f8f","stroke-width":k==="Hg-184"?2.5:1.5},g);
+    var t=el("text",{y:4,"text-anchor":"middle",fill:"#fff","font-size":9.5,"font-weight":700},g);t.textContent=k.replace("-","");
+    g.addEventListener("click",function(){document.getElementById("dinfo").textContent=k+"  ·  Z="+d[0]+", N="+d[1]+", A="+(d[0]+d[1])+"  ·  "+d[2]+"  ·  "+d[3]});
+  });
+  // Pb-207 off-chart pointer
+  var pg=el("g",{},dsvg);el("rect",{x:540,y:4,width:96,height:30,rx:6,fill:"#0b2423",stroke:"#21918c"},pg);
+  var pt=el("text",{x:588,y:16,"text-anchor":"middle",fill:"#7fe3dc","font-size":10},pg);pt.textContent="Pb-207 (Z82,N125)";
+  var pt2=el("text",{x:588,y:28,"text-anchor":"middle",fill:"#9db4c8","font-size":9},pg);pt2.textContent="off-chart · not reachable";
+  document.getElementById("dpath").innerHTML=p.txt;
+}
+var animT=[];
+function animDecay(){animT.forEach(clearTimeout);animT=[];drawDecay();[].forEach.call(dsvg.querySelectorAll(".dl"),function(l){animT.push(setTimeout(function(){l.style.transition="opacity .4s";l.style.opacity=1},250+Number(l.dataset.i)*380))})}
+[].forEach.call(document.querySelectorAll("#dtog button"),function(b){b.onclick=function(){mode=b.dataset.p;[].forEach.call(document.querySelectorAll("#dtog button"),function(x){x.classList.toggle("on",x===b)});document.getElementById("dinfo").textContent="";animDecay()}});
+document.getElementById("replay").onclick=animDecay;
+drawDecay();
+
+// ---------- lead neighborhood ----------
+var nb=document.getElementById("nbsvg");
+(function(){
+  var NX0=60,NX1=620,Nlo=100,Nhi=130,Zlo=76,Zhi=86,Yb=330;
+  function x(n){return NX0+(n-Nlo)/(Nhi-Nlo)*(NX1-NX0)}function y(z){return Yb-(z-Zlo)/(Zhi-Zlo)*(Yb-20)}
+  for(var n=Nlo;n<=Nhi;n+=5){el("line",{x1:x(n),y1:20,x2:x(n),y2:Yb,stroke:"#112a44"},nb);var t=el("text",{x:x(n),y:Yb+16,"text-anchor":"middle",fill:"#9db4c8","font-size":10},nb);t.textContent="N "+n}
+  for(var z=Zlo;z<=Zhi;z+=2){el("line",{x1:NX0,y1:y(z),x2:NX1,y2:y(z),stroke:"#112a44"},nb);var t2=el("text",{x:NX0-6,y:y(z)+4,"text-anchor":"end",fill:"#9db4c8","font-size":10},nb);t2.textContent="Z "+z}
+  el("line",{x1:NX0,y1:y(82),x2:NX1,y2:y(82),stroke:"#21918c","stroke-width":3,opacity:.7},nb);
+  var m=el("text",{x:NX0+6,y:y(82)-6,fill:"#5fd6cf","font-size":11},nb);m.textContent="Z = 82 magic shell";
+  el("line",{x1:x(126),y1:20,x2:x(126),y2:Yb,stroke:"#21918c","stroke-width":2,"stroke-dasharray":"5 4",opacity:.6},nb);
+  var m2=el("text",{x:x(126)+4,y:34,fill:"#5fd6cf","font-size":10},nb);m2.textContent="N = 126";
+  var groups={};
+  function pt(id,n,z,lab,fill,stroke,r){var g=el("g",{transform:"translate("+x(n)+","+y(z)+")"},nb);el("circle",{r:r||14,fill:fill,stroke:stroke,"stroke-width":2.5},g);var t=el("text",{y:-20,"text-anchor":"middle",fill:"#fff","font-size":12,"font-weight":700},g);t.textContent=lab;groups[id]=g;return g}
+  var arr=el("path",{d:"M"+x(104)+","+y(80)+" Q"+x(114)+","+(y(82)-60)+" "+(x(125)-16)+","+(y(82)-4),fill:"none",stroke:"#e0b84a","stroke-width":2,"stroke-dasharray":"6 5",opacity:0},nb);
+  var al=el("text",{x:x(114),y:y(82)-58,"text-anchor":"middle",fill:"#e0b84a","font-size":11,opacity:0},nb);al.textContent="arithmetic link only: ×23 step (8×23 → 9×23), +2 protons";
+  pt("hg",104,80,"Hg-184","#3a300a","#e0b84a");
+  pt("pb",125,82,"Pb-207","#0b2423","#21918c");
+  pt("pb8",126,82,"","#0b2423","#4fd1c5",8);
+  var l8=el("text",{x:x(126)+12,y:y(82)+22,fill:"#9db4c8","font-size":10},nb);l8.textContent="Pb-208 doubly magic";
+  var u=el("text",{x:x(125),y:y(82)+40,"text-anchor":"middle",fill:"#9db4c8","font-size":10},nb);u.textContent="end of U-235 chain";
+  var B=document.getElementById("nbBtns");
+  [["Show ×23 arithmetic link",function(){arr.setAttribute("opacity",1);al.setAttribute("opacity",1)}],["Hide link",function(){arr.setAttribute("opacity",0);al.setAttribute("opacity",0)}]].forEach(function(o){var b=document.createElement("button");b.textContent=o[0];b.onclick=o[1];B.appendChild(b)});
+})();
+
+// ---------- log ----------
+var LOG=[
+ ["4:15 PM","","Call opens: 184 number-theory session. Arithmetic computed locally."],
+ ["~4:20","","<b>Mercury-184</b> (Z 80, A 184, N 104): mass halves 184 → 92 → 46 → <b>23</b>; neutrons halve 104 → 52 → 26 → <b>13</b>."],
+ ["~4:20","","<b>Lead-207</b> (Z 82, A 207, N 125): 82 = 2 × <b>41</b>, and 41 = 7 + 11 + 23. 207 = 9 × <b>23</b>. Base 60: 82 = 1;22 → digit sum <b>23</b>; 125 = 2;5 → digit sum <b>7</b>."],
+ ["~4:20","","<b>Oxygen-16</b>: 16 → 8 → 4 → 2 → 1, the exact 16-8-4-2-1 chain; Z and N (both 8) also halve to 1."],
+ ["~4:25","","<b>Base 60</b> (on the primes 7, 11, 23): 184 = 3;4 → digit sum 7. 7 × 11 × 23 = 1771 = 29;31 → digit sum 60."],
+ ["~4:25","","<b>13 and 23</b>: 23 is prime, so 13 isn't a factor of it. 13 is the base-10 digit sum of 184 (1+8+4), and the last digit of the 22-digit base-60 cycle of 1/23."],
+ ["~4:25","","<b>13-to-11 offset</b>: 13 − 11 = 2 and 11 − 2 = 9. 2 is the only factor shared by 184 and 6174. 9 divides 6174 (= 9 × 686); digit sum of 6174 is 18 = 2 × 9."],
+ ["4:27–4:28","","Findings re-computed locally and captured on the call."],
+ ["4:30","miss","<b>What didn't tie:</b> no combination of 7, 11 and 23 (each used once, with + − × ÷) equals 184."],
+ ["4:30","miss","<b>What didn't tie:</b> 6174 ÷ 184 = 33.554... (not a whole number)."],
+ ["4:35 PM","fix","<b>Correction logged:</b> 1/184 repeats the same 22 digits as 1/23 after two non-repeating digits, but its cycle ends in <b>49</b>, not 13. Reason: 184 = 8 × 23 and 1/8 = 0;7,30 terminates in base 60."],
+ ["4:40 PM","","Hg-184 α branch traced with web decay data: Pt-180 → … → W-180 and → … → Hf-176. N = 104 appears three times in it."]
+];
+document.getElementById("logEntries").innerHTML=LOG.map(function(e){return '<div class="entry '+e[1]+'"><span class="t">'+e[0]+'</span><span>'+e[2]+'</span></div>'}).join("");
+
+// start
+var h=parseInt((location.hash||"").slice(1),10);go(h>=1&&h<=slides.length?h-1:0);tStart=0;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alchemy H+AI</title>
+<style>
+  :root { color-scheme: dark; }
+  .backlink{display:inline-block;color:#f0cf6a;border:1px solid #f0cf6a;border-radius:7px;padding:4px 10px;font:600 12px/1.2 system-ui,sans-serif;text-decoration:none;white-space:nowrap}.backlink:hover{background:#f0cf6a;color:#0c0b09}
+  body { margin: 0; font-family: Segoe UI, sans-serif; background: #0c0b09; color: #ece8dc; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; border-bottom: 1px solid #3a3326; position: relative;
+  }
+  h1 { margin: 6px 0 0; font-size: 20px; color: #f0cf6a; }
+  .sub { color: #c2bfb4; font-size: 13px; margin-top: 4px; }
+  .crown-overlay {
+    position: absolute; top: 8px; right: 16px; height: 54px; width: auto;
+    pointer-events: none;
+  }
+  main { display: grid; grid-template-columns: 320px 1fr 340px; gap: 12px; padding: 12px; }
+  section { background: #16140f; border: 1px solid #3a3326; border-radius: 10px; padding: 12px; }
+  h2 { margin: 0 0 8px; font-size: 15px; color: #e0b84a; }
+  label { display: block; margin-top: 10px; font-size: 13px; }
+  input[type=range] { width: 100%; accent-color: #b8863b; }
+  button {
+    margin: 4px 4px 0 0; background: #2a2318; color: #ece8dc;
+    border: 1px solid #7a5c24; border-radius: 6px; padding: 6px 8px; cursor: pointer;
+  }
+  button.on { background: #7a5c24; border-color: #f0cf6a; color:#fff6dc; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  canvas { width: 100%; height: auto; background: #0a0907; border-radius: 8px; display: block; }
+  .stage { position: relative; }
+  .note { font-size: 12px; color: #d0ccc0; line-height: 1.4; }
+  .goal { font-size: 13px; margin: 3px 0; }
+  .hit { color: #f0cf6a; }
+  .miss { color: #a8a699; }
+  .guide { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; }
+  .guide img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 2px solid #b8863b; }
+  .bubble { flex: 1; background: #12100c; border: 1px solid #7a5c24; border-radius: 8px; padding: 8px; font-size: 13px; line-height: 1.35; min-height: 64px; }
+  .choices button { display: block; width: 100%; text-align: left; }
+  .unlock { font-size: 12px; margin: 3px 0; }
+  .cmd { width: 100%; box-sizing: border-box; margin-top: 6px; background: #0a0907; color: #eee; border: 1px solid #7a5c24; border-radius: 6px; padding: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <a class="backlink" href="index.html">&larr; Back to The Parchie Method</a>
+    <h1>Alchemy H+AI</h1>
+    <div class="sub">local file. no network. bronze-gold-silver alloy coloring. earth view is a local schematic, not Google Earth. telescope layer has no spectral data.</div>
+  </div>
+  <img class="crown-overlay" src="crown_logo.png" alt="Parchie crown logo">
+</header>
+<main>
+  <section>
+    <h2>fusion controls</h2>
+    <label>protons Z: <span id="zOut">114</span></label>
+    <input id="z" type="range" min="90" max="126" value="114">
+    <label>neutrons N: <span id="nOut">184</span></label>
+    <input id="n" type="range" min="140" max="200" value="184">
+    <label>fusion speed dial: <span id="sOut">1</span></label>
+    <input id="speed" type="range" min="1" max="10" value="1">
+    <div>
+      <button id="addN">add 1 neutron</button>
+      <button id="fuse">run side-by-side fusion</button>
+      <button id="burst" disabled>neutron burst +5</button>
+      <button id="speedBurst" disabled>speed burst</button>
+    </div>
+    <p class="note">side-by-side fusion, not a head-on collider. 184 is the predicted neutron shell, not element 184. proton dial stays 90–126; the heaviest named element in the local research files is 118.</p>
+    <h2 style="margin-top:14px">view</h2>
+    <button class="on" data-mode="alchemy">reaction mode</button>
+    <button data-mode="earth">navigation mode</button>
+    <button data-mode="scope">telescope reference</button>
+  </section>
+
+  <section>
+    <h2 id="viewTitle">reaction mode</h2>
+    <div class="stage">
+      <canvas id="c" width="900" height="640"></canvas>
+    </div>
+    <p class="note" id="status"></p>
+  </section>
+
+  <section>
+    <h2>goals</h2>
+    <div id="goals"></div>
+
+    <h2 style="margin-top:14px">Mustache Man</h2>
+    <div class="guide">
+      <img src="mustache_face.jpg" alt="Mustache Man">
+      <div class="bubble" id="bubble">hey duke city. say or type a command: teach stats, teach macro, next, repeat. learning unlocks tech.</div>
+    </div>
+    <div style="margin-top:8px">
+      <button id="sayStats">teach stats</button>
+      <button id="sayMacro">teach macro</button>
+      <button id="sayNext">next</button>
+      <button id="mic">listen</button>
+    </div>
+    <input class="cmd" id="cmd" placeholder="type a command, then enter" autocomplete="off">
+    <p class="note" id="micNote">listen uses the browser's speech recognition. that can send audio off this pc. the buttons and the typed command stay local. Mustache Man's spoken replies use the pc's built-in voices.</p>
+    <div class="choices" id="choices"></div>
+
+    <h2 style="margin-top:14px">progression</h2>
+    <div id="progress"></div>
+
+    <h2 style="margin-top:14px">telescope reference</h2>
+    <p class="note">no local file tying an element spectral signature to hubble, james webb, or chandra was found. this layer is a placeholder. it does not claim a telescope confirmation.</p>
+  </section>
+</main>
+<script>
+const goals = [
+  {id:'114', kind:'Z', value:114, label:'114 flerovium (proton goal)'},
+  {id:'119', kind:'Z', value:119, label:'119 (named goal; periodic sidebar says 119 is a cousin-sum name, not a confirmed new element)'},
+  {id:'120', kind:'Z', value:120, label:'120 (named goal; same cousin-sum caveat)'},
+  {id:'124', kind:'Z', value:124, label:'124 (named goal)'},
+  {id:'184', kind:'N', value:184, label:'184 neutron shell (island of stability), not element 184'}
+];
+
+const lessons = [
+  {
+    track: 'stats',
+    teach: 'statistics. the mean is the sum of the values divided by how many values there are. example: 2, 4, and 6 sum to 12, and 12 divided by 3 is 4. so the mean is 4.',
+    q: 'quiz: the values are 2, 4, and 6. what is the mean?',
+    choices: ['3', '4', '6'],
+    answer: '4',
+    unlock: 'neutronBurst',
+    unlockLabel: 'neutron burst +5'
+  },
+  {
+    track: 'stats',
+    teach: 'statistics. the median is the middle value after you sort the list. for 1, 3, and 9, the middle value is 3.',
+    q: 'quiz: the sorted values are 1, 3, and 9. what is the median?',
+    choices: ['1', '3', '9'],
+    answer: '3',
+    unlock: 'speedBurst',
+    unlockLabel: 'speed burst, sets the speed dial to 10'
+  },
+  {
+    track: 'macro',
+    teach: 'macroeconomics. gross domestic product, GDP, is the market value of all final goods and services produced in a country during a period.',
+    q: 'quiz: which one is GDP?',
+    choices: [
+      'the market value of final goods and services produced in a country in a period',
+      'only the cash in a household wallet',
+      'the price of one stock'
+    ],
+    answer: 'the market value of final goods and services produced in a country in a period',
+    unlock: 'fusionLanes',
+    unlockLabel: 'brighter side-by-side fusion lanes'
+  },
+  {
+    track: 'macro',
+    teach: 'macroeconomics. inflation is a rise in the general price level over time, so the same money buys less.',
+    q: 'quiz: inflation is...',
+    choices: [
+      'a rise in the general price level',
+      'a drop in every wage to zero',
+      'the atomic number of flerovium'
+    ],
+    answer: 'a rise in the general price level',
+    unlock: 'fullTech',
+    unlockLabel: 'full tech badge on the sphere'
+  }
+];
+
+let mode = 'alchemy';
+let fused = false;
+let lessonIndex = -1;
+let awaitingQuiz = false;
+const unlocked = { neutronBurst: false, speedBurst: false, fusionLanes: false, fullTech: false };
+
+const zEl = document.getElementById('z');
+const nEl = document.getElementById('n');
+const sEl = document.getElementById('speed');
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+function alloy(t) {
+  t = Math.max(0, Math.min(1, t));
+  const stops = [
+    [92, 66, 30],
+    [150, 108, 44],
+    [212, 168, 62],
+    [208, 212, 220],
+    [255, 240, 200]
+  ];
+  const x = t * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(x));
+  const f = x - i;
+  const a = stops[i], b = stops[i+1];
+  const r = Math.round(a[0] + (b[0]-a[0])*f);
+  const g = Math.round(a[1] + (b[1]-a[1])*f);
+  const bl = Math.round(a[2] + (b[2]-a[2])*f);
+  return `rgb(${r},${g},${bl})`;
+}
+
+function state() {
+  const Z = +zEl.value, N = +nEl.value, speed = +sEl.value;
+  const island = (Z === 114 && N === 184);
+  const protonGoal = goals.some(g => g.kind === 'Z' && g.value === Z);
+  const neutronGoal = N === 184;
+  return {Z, N, speed, island, protonGoal, neutronGoal};
+}
+
+function drawSphere(st) {
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = '#0a0907';
+  ctx.fillRect(0,0,w,h);
+  const cx = w/2, cy = h/2 + 10;
+  const rings = 8;
+  for (let i = rings; i >= 1; i--) {
+    const t = i / rings;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 40 + i * 28, 0, Math.PI*2);
+    ctx.strokeStyle = alloy(1 - t);
+    ctx.lineWidth = 10;
+    ctx.stroke();
+  }
+  const bond = st.island || (st.protonGoal && st.neutronGoal);
+  ctx.beginPath();
+  ctx.arc(cx, cy, 36, 0, Math.PI*2);
+  ctx.fillStyle = bond ? alloy(0.95) : alloy(0.15);
+  ctx.fill();
+  ctx.fillStyle = bond ? '#111' : '#eee';
+  ctx.font = '22px Segoe UI';
+  ctx.textAlign = 'center';
+  ctx.fillText('Z ' + st.Z, cx, cy - 4);
+  ctx.fillText('N ' + st.N, cx, cy + 22);
+
+  const leftX = 120, rightX = w - 120, y = cy;
+  ctx.beginPath(); ctx.arc(leftX, y, 46, 0, Math.PI*2);
+  ctx.fillStyle = alloy(0.25); ctx.fill();
+  ctx.beginPath(); ctx.arc(rightX, y, 46, 0, Math.PI*2);
+  ctx.fillStyle = alloy(0.7); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = '16px Segoe UI';
+  ctx.fillText('beam', leftX, y+5);
+  ctx.fillText('target', rightX, y+5);
+  if (fused) {
+    ctx.strokeStyle = unlocked.fusionLanes ? alloy(1) : alloy(0.55);
+    ctx.lineWidth = unlocked.fusionLanes ? 7 : 3;
+    ctx.beginPath();
+    ctx.moveTo(leftX+50, y);
+    ctx.lineTo(cx-40, y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(rightX-50, y);
+    ctx.lineTo(cx+40, y);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#ddd';
+  ctx.font = '18px Segoe UI';
+  ctx.fillText(bond ? 'bond forming' : 'bond collapsing', cx, 36);
+  ctx.font = '14px Segoe UI';
+  ctx.fillText('side-by-side fusion · speed ' + st.speed + (fused ? ' · fusion pass shown' : ''), cx, 58);
+  if (unlocked.fullTech) {
+    ctx.fillStyle = alloy(0.9);
+    ctx.fillText('full tech unlocked', cx, h - 24);
+  }
+}
+
+function drawEarth() {
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = '#0a0907';
+  ctx.fillRect(0,0,w,h);
+  const cx = w/2, cy = h/2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 230, 0, Math.PI*2);
+  ctx.fillStyle = alloy(0.35);
+  ctx.fill();
+  ctx.strokeStyle = alloy(0.8);
+  ctx.lineWidth = 3;
+  for (let i = -2; i <= 2; i++) {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 230, 70 + Math.abs(i)*20, 0, 0, Math.PI*2);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, 90, 230, 0, 0, Math.PI*2);
+  ctx.stroke();
+  ctx.fillStyle = '#f4f1e8';
+  ctx.font = '20px Segoe UI';
+  ctx.textAlign = 'center';
+  ctx.fillText('navigation mode · local earth schematic', cx, 40);
+  ctx.font = '15px Segoe UI';
+  ctx.fillText('not Google Earth · no tiles · no cloud', cx, 66);
+  ctx.fillText('no saved silver-alert or drone path coordinates were loaded', cx, h - 28);
+}
+
+function drawScope() {
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = '#0a0907';
+  ctx.fillRect(0,0,w,h);
+  const names = ['Hubble', 'James Webb', 'Chandra'];
+  names.forEach((name, i) => {
+    const x = 180 + i * 270;
+    ctx.beginPath();
+    ctx.arc(x, 280, 80, 0, Math.PI*2);
+    ctx.strokeStyle = alloy(0.2 + i*0.35);
+    ctx.lineWidth = 8;
+    ctx.stroke();
+    ctx.fillStyle = '#eee';
+    ctx.font = '20px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.fillText(name, x, 286);
+  });
+  ctx.fillStyle = '#f0c0c0';
+  ctx.font = '16px Segoe UI';
+  ctx.fillText('no local spectral link found for these telescopes', w/2, 460);
+  ctx.fillStyle = '#ddd';
+  ctx.fillText('reference layer only. no observation data is attached to an element.', w/2, 490);
+}
+
+function renderGoals(st) {
+  const box = document.getElementById('goals');
+  box.innerHTML = goals.map(g => {
+    const hit = (g.kind === 'Z' && st.Z === g.value) || (g.kind === 'N' && st.N === g.value);
+    return `<div class="goal ${hit ? 'hit' : 'miss'}">${hit ? 'found' : 'open'} · ${g.label}</div>`;
+  }).join('');
+}
+
+function renderProgress() {
+  const rows = [
+    ['neutronBurst', 'neutron burst +5'],
+    ['speedBurst', 'speed burst'],
+    ['fusionLanes', 'brighter fusion lanes'],
+    ['fullTech', 'full tech badge']
+  ];
+  document.getElementById('progress').innerHTML = rows.map(([k, label]) => {
+    const on = unlocked[k];
+    return `<div class="unlock ${on ? 'hit' : 'miss'}">${on ? 'unlocked' : 'locked'} · ${label}</div>`;
+  }).join('');
+  document.getElementById('burst').disabled = !unlocked.neutronBurst;
+  document.getElementById('speedBurst').disabled = !unlocked.speedBurst;
+}
+
+function render() {
+  const st = state();
+  document.getElementById('zOut').textContent = st.Z;
+  document.getElementById('nOut').textContent = st.N;
+  document.getElementById('sOut').textContent = st.speed;
+  const titles = {alchemy:'reaction mode', earth:'navigation mode', scope:'telescope reference'};
+  document.getElementById('viewTitle').textContent = titles[mode];
+  if (mode === 'alchemy') drawSphere(st);
+  else if (mode === 'earth') drawEarth();
+  else drawScope();
+  const bond = st.island || (st.protonGoal && st.neutronGoal);
+  document.getElementById('status').textContent =
+    'Z=' + st.Z + '  N=' + st.N + '  ·  ' + (bond ? 'island-style match on the drawn rules: proton goal and N=184, or Z=114 and N=184.' : 'no island match. the sphere shows the bond collapsing.') +
+    '  dial range: protons 90–126, neutrons 140–200.';
+  renderGoals(st);
+  renderProgress();
+}
+
+function speak(text) {
+  document.getElementById('bubble').textContent = text;
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 1;
+  window.speechSynthesis.speak(u);
+}
+
+function showChoices(lesson) {
+  const box = document.getElementById('choices');
+  box.innerHTML = '';
+  lesson.choices.forEach(c => {
+    const b = document.createElement('button');
+    b.textContent = c;
+    b.onclick = () => grade(c);
+    box.appendChild(b);
+  });
+}
+
+function clearChoices() {
+  document.getElementById('choices').innerHTML = '';
+}
+
+function startTrack(track) {
+  const idx = lessons.findIndex(l => l.track === track);
+  if (idx < 0) return;
+  lessonIndex = idx;
+  awaitingQuiz = false;
+  clearChoices();
+  speak('Mustache Man. ' + lessons[idx].teach + ' say next for the quiz.');
+}
+
+function nextStep() {
+  if (lessonIndex < 0) {
+    speak('pick teach stats or teach macro first.');
+    return;
+  }
+  const lesson = lessons[lessonIndex];
+  if (!awaitingQuiz) {
+    awaitingQuiz = true;
+    speak(lesson.q);
+    showChoices(lesson);
+    return;
+  }
+  speak('answer the quiz with one of the choices.');
+}
+
+function grade(choice) {
+  if (lessonIndex < 0 || !awaitingQuiz) return;
+  const lesson = lessons[lessonIndex];
+  if (choice === lesson.answer) {
+    unlocked[lesson.unlock] = true;
+    awaitingQuiz = false;
+    clearChoices();
+    speak('correct. unlocked: ' + lesson.unlockLabel + '.');
+    // advance within same track if there is a later lesson of same track
+    const later = lessons.findIndex((l, i) => i > lessonIndex && l.track === lesson.track && !unlocked[l.unlock]);
+    if (later >= 0) lessonIndex = later;
+    render();
+  } else {
+    speak('not that one. try again.');
+  }
+}
+
+function handleCommand(raw) {
+  const t = (raw || '').toLowerCase().trim();
+  if (!t) return;
+  if (t.includes('stat')) startTrack('stats');
+  else if (t.includes('macro')) startTrack('macro');
+  else if (t.includes('next') || t.includes('quiz')) nextStep();
+  else if (t.includes('repeat')) {
+    if (lessonIndex < 0) speak('no lesson yet. say teach stats or teach macro.');
+    else speak(awaitingQuiz ? lessons[lessonIndex].q : lessons[lessonIndex].teach);
+  } else if (t.includes('earth') || t.includes('navigation')) {
+    mode = 'earth'; syncButtons(); render();
+    speak('navigation mode. local schematic, not Google Earth.');
+  } else if (t.includes('telescope')) {
+    mode = 'scope'; syncButtons(); render();
+    speak('telescope reference. no local spectral link is loaded.');
+  } else if (t.includes('reaction') || t.includes('fusion')) {
+    mode = 'alchemy'; fused = true; syncButtons(); render();
+    speak('reaction mode. side-by-side fusion.');
+  } else {
+    speak('commands: teach stats, teach macro, next, repeat, reaction, navigation, telescope.');
+  }
+}
+
+zEl.oninput = () => { fused = false; render(); };
+nEl.oninput = () => { fused = false; render(); };
+sEl.oninput = render;
+document.getElementById('addN').onclick = () => { nEl.value = Math.min(200, +nEl.value + 1); fused = false; render(); };
+document.getElementById('burst').onclick = () => {
+  if (!unlocked.neutronBurst) return;
+  nEl.value = Math.min(200, +nEl.value + 5);
+  fused = false;
+  render();
+};
+document.getElementById('speedBurst').onclick = () => {
+  if (!unlocked.speedBurst) return;
+  sEl.value = 10;
+  render();
+};
+document.getElementById('fuse').onclick = () => { fused = true; mode = 'alchemy'; syncButtons(); render(); };
+document.querySelectorAll('button[data-mode]').forEach(b => {
+  b.onclick = () => { mode = b.dataset.mode; syncButtons(); render(); };
+});
+function syncButtons() {
+  document.querySelectorAll('button[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+}
+
+document.getElementById('sayStats').onclick = () => startTrack('stats');
+document.getElementById('sayMacro').onclick = () => startTrack('macro');
+document.getElementById('sayNext').onclick = () => nextStep();
+document.getElementById('cmd').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    handleCommand(e.target.value);
+    e.target.value = '';
+  }
+});
+
+document.getElementById('mic').onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    speak('this browser has no speech recognition. use the buttons or type a command.');
+    return;
+  }
+  const rec = new SR();
+  rec.lang = 'en-US';
+  rec.onresult = (ev) => {
+    const said = ev.results[0][0].transcript;
+    handleCommand(said);
+  };
+  rec.onerror = () => {
+    speak('listen did not catch a command. use the buttons or type one.');
+  };
+  rec.start();
+  document.getElementById('bubble').textContent = 'listening...';
+};
+
+render();
+</script>
+</body>
+</html>
